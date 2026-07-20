@@ -1,0 +1,221 @@
+.sectionLabel {
+  font-family: var(--font-mono), "IBM Plex Mono", monospace;
+  font-size: 11px;
+  color: var(--ink-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 24px 0 8px;
+}
+.sectionLabel:first-of-type {
+  margin-top: 0;
+}
+
+.card {
+  background: var(--paper-card);
+  border: 1px solid var(--rule-strong);
+}
+.gateRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--rule);
+  flex-wrap: wrap;
+}
+.gateRow:last-child {
+  border-bottom: none;
+}
+.gateLeft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.gateMark {
+  font-family: var(--font-mono), "IBM Plex Mono", monospace;
+  font-size: 11px;
+  font-weight: 600;
+  width: 52px;
+  text-align: center;
+  padding: 3px 0;
+  flex-shrink: 0;
+}
+.gateMark.pass {
+  color: var(--cleared);
+  border: 1px solid var(--cleared);
+  background: var(--cleared-bg);
+}
+.gateMark.fail {
+  color: var(--stamp-red);
+  border: 1px solid var(--stamp-red);
+  background: var(--stamp-red-bg);
+}
+.gateText {
+  font-size: 13.5px;
+}
+.gateDetail {
+  font-family: var(--font-mono), "IBM Plex Mono", monospace;
+  font-size: 11px;
+  color: var(--ink-soft);
+  display: block;
+  margin-top: 2px;
+}
+.fixLink {
+  font-family: var(--font-mono), "IBM Plex Mono", monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--stamp-red);
+  background: none;
+  border: none;
+  text-decoration: underline;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.naRow {
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 13px;
+}
+.naRow:last-child {
+  border-bottom: none;
+}
+.naRow .cite {
+  font-family: var(--font-mono), "IBM Plex Mono", monospace;
+  font-size: 11px;
+  color: var(--ink-faint);
+  margin-right: 8px;
+}
+.naRow .reason {
+  color: var(--ink-soft);
+  font-style: italic;
+  display: block;
+  margin-top: 3px;
+}
+.naConfirm {
+  font-family: var(--font-mono), "IBM Plex Mono", monospace;
+  font-size: 10.5px;
+  color: var(--ink-soft);
+  float: right;
+  cursor: pointer;
+  user-select: none;
+  background: none;
+  border: none;
+}
+.naConfirm.on {
+  color: var(--cleared);
+  font-weight: 600;
+}
+
+.advisory {
+  background: var(--gold-bg);
+  border: 1px dashed var(--gold);
+  padding: 12px 18px;
+  font-family: var(--font-mono), "IBM Plex Mono", monospace;
+  font-size: 12px;
+  color: var(--gold-text);
+  margin-top: 8px;
+}
+.advisoryList {
+  margin-top: 8px;
+  font-family: var(--font-serif), "IBM Plex Serif", serif;
+  font-size: 13px;
+  color: var(--ink);
+  font-style: normal;
+}
+.advisoryList li {
+  margin-bottom: 4px;
+}
+
+.certRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--rule);
+  cursor: pointer;
+  background: none;
+  border-left: none;
+  border-right: none;
+  border-top: none;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+.certRow:last-child {
+  border-bottom: none;
+}
+.certBox {
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--ink-faint);
+  flex-shrink: 0;
+  margin-top: 2px;
+  position: relative;
+}
+.certBox.checked {
+  background: var(--cleared);
+  border-color: var(--cleared);
+}
+.certBox.checked::after {
+  content: "✓";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--paper-card);
+  font-size: 11px;
+  font-weight: 600;
+}
+.certText {
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.footWrap {
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid var(--rule-strong);
+}
+.footNote {
+  font-family: var(--font-mono), "IBM Plex Mono", monospace;
+  font-size: 11.5px;
+  color: var(--stamp-red);
+  margin-bottom: 12px;
+  display: block;
+}
+.footNote.clear {
+  color: var(--cleared);
+}
+
+.package {
+  display: none;
+  margin-top: 16px;
+  background: var(--paper-card);
+  border: 1px solid var(--cleared);
+  padding: 18px 22px;
+}
+.package.show {
+  display: block;
+}
+.package h3 {
+  font-size: 14.5px;
+  margin: 0 0 8px;
+  color: var(--cleared);
+}
+.file {
+  font-family: var(--font-mono), "IBM Plex Mono", monospace;
+  font-size: 12px;
+  color: var(--ink-soft);
+  padding: 3px 0;
+}
+.warn {
+  font-family: var(--font-mono), "IBM Plex Mono", monospace;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  margin-top: 12px;
+  border-top: 1px solid var(--rule);
+  padding-top: 10px;
+}

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GovPreneurs — Draft</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EDE7D6; --paper-card:#F8F4E8; --ink:#1F2A38; --ink-soft:#4B5A68; --ink-faint:#8B8A78;
+    --rule:#D6CDB4; --rule-strong:#B9AE90;
+    --stamp-red:#9B3A2C; --stamp-red-bg:#F1DFD9;
+    --cleared:#2F5233; --cleared-bg:#E1E8DD;
+    --gold:#A9863C; --gold-bg:#F1E9D3; --gold-text:#7A5F26;
+    --rail-bg:#1B2530; --rail-text:#CFC9B6; --rail-text-dim:#6E7885;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--paper); color:var(--ink); font-family:'IBM Plex Serif', serif; min-height:100vh;}
+  .app{display:flex; flex-direction:column; min-height:100vh;}
+  .topbar{display:flex; align-items:center; justify-content:space-between; padding:18px 32px; border-bottom:1px solid var(--rule-strong);}
+  .wordmark{font-family:'IBM Plex Mono', monospace; font-weight:600; font-size:13px; letter-spacing:0.14em;}
+  .wordmark span{color:var(--gold);}
+  .casefile{font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--ink-soft); text-align:right; line-height:1.5;}
+  .casefile b{color:var(--ink); font-weight:600;}
+  .shell{display:flex; flex:1; min-height:0;}
+  .rail{width:196px; flex-shrink:0; background:var(--rail-bg); padding:28px 0; display:flex; flex-direction:column; gap:2px;}
+  .rail-item{display:flex; align-items:center; gap:10px; padding:11px 22px; font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--rail-text-dim); border-left:2px solid transparent;}
+  .rail-item .n{width:16px; text-align:right; font-weight:600;}
+  .rail-item.done{color:var(--rail-text);}
+  .rail-item.done .n::after{content:"✓"; margin-left:4px; color:var(--gold);}
+  .rail-item.active{color:var(--rail-text); border-left:2px solid var(--gold); background:rgba(169,134,60,0.08);}
+  .rail-item.active .n{color:var(--gold);}
+
+  .workspace{flex:1; display:grid; grid-template-columns:210px 1fr 250px; min-width:0;}
+
+  .outline{border-right:1px solid var(--rule-strong); padding:20px 0;}
+  .outline-vol{font-family:'IBM Plex Mono', monospace; font-size:10.5px; color:var(--ink-faint); letter-spacing:0.06em; padding:10px 18px 4px; text-transform:uppercase;}
+  .outline-item{display:block; width:100%; text-align:left; padding:10px 18px; border:none; background:transparent; cursor:pointer; border-left:3px solid transparent;}
+  .outline-item .t{font-size:13px; font-weight:500; display:block;}
+  .outline-item .c{font-family:'IBM Plex Mono', monospace; font-size:10.5px; color:var(--ink-soft); display:block; margin-top:3px;}
+  .outline-item.active{border-left-color:var(--gold); background:var(--paper-card);}
+  .outline-item.active .t{color:var(--gold-text);}
+  .outline-item.complete .c{color:var(--cleared);}
+
+  .draftpane{padding:24px 30px; min-width:0;}
+  .draftpane h2{font-size:18px; font-weight:600; margin:0 0 4px;}
+  .draftpane .sub{font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:var(--ink-soft); margin:0 0 18px;}
+  .para-wrap{position:relative; margin-bottom:16px; padding:8px 10px; border:1px solid transparent;}
+  .para-wrap:hover{border-color:var(--rule);}
+  .para-text{font-size:14.5px; line-height:1.75;}
+  .claim-marker{color:var(--cleared); font-weight:600; cursor:pointer; padding:0 2px;}
+  .claim-marker.active-hl{background:var(--cleared-bg);}
+  .flag-sentence{background:var(--stamp-red-bg); border-bottom:2px dashed var(--stamp-red); cursor:pointer;}
+  .theme-hl{background:var(--gold-bg);}
+  .flag-actions{display:none; gap:8px; margin-top:6px;}
+  .flag-actions.open{display:flex; flex-wrap:wrap;}
+  .mini-btn{font-family:'IBM Plex Mono', monospace; font-size:11px; font-weight:600; padding:5px 10px; border:1px solid var(--rule-strong); background:transparent; color:var(--ink-soft); cursor:pointer;}
+  .mini-btn.evidence:hover{border-color:var(--cleared); color:var(--cleared); background:var(--cleared-bg);}
+  .mini-btn.danger:hover{border-color:var(--stamp-red); color:var(--stamp-red); background:var(--stamp-red-bg);}
+  .evidence-picker{display:none; flex-direction:column; gap:4px; margin-top:8px; border:1px solid var(--rule-strong); background:var(--paper); padding:8px;}
+  .evidence-picker.open{display:flex;}
+  .evidence-picker button{text-align:left; font-family:'IBM Plex Mono', monospace; font-size:11px; padding:6px 8px; border:none; background:transparent; color:var(--ink-soft); cursor:pointer;}
+  .evidence-picker button:hover{background:var(--cleared-bg); color:var(--cleared);}
+  .refine-btn{position:absolute; top:6px; right:8px; font-family:'IBM Plex Mono', monospace; font-size:10px; color:var(--ink-faint); background:none; border:1px solid var(--rule); padding:3px 8px; cursor:pointer; opacity:0; transition:opacity 0.15s;}
+  .para-wrap:hover .refine-btn{opacity:1;}
+  .refine-box{display:none; margin-top:8px; gap:6px; flex-wrap:wrap; align-items:center;}
+  .refine-box.open{display:flex;}
+  .chip-btn{font-family:'IBM Plex Mono', monospace; font-size:11px; padding:5px 10px; border:1px solid var(--gold); color:var(--gold-text); background:var(--gold-bg); cursor:pointer;}
+  .chip-btn:hover{background:var(--gold); color:var(--paper-card);}
+
+  .empty-state{padding:40px 10px; text-align:center;}
+  .empty-state p{font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--ink-soft); margin-bottom:14px;}
+  button.cta{font-family:'IBM Plex Mono', monospace; font-size:13px; font-weight:600; color:var(--cleared); background:transparent; border:1px solid var(--cleared); padding:12px 22px; cursor:pointer;}
+  button.cta:hover{background:var(--cleared); color:var(--paper-card);}
+  button.cta.disabled{color:var(--ink-faint); border-color:var(--rule-strong); cursor:not-allowed;}
+  .gen-lines{font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--ink-soft); text-align:left; max-width:360px; margin:0 auto;}
+  .gen-lines div{opacity:0; padding:3px 0; transition:opacity 0.3s;}
+  .gen-lines div.show{opacity:1;}
+
+  .evidence-rail{padding:20px 18px; border-left:1px solid var(--rule-strong);}
+  .rail-title{font-family:'IBM Plex Mono', monospace; font-size:10.5px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:10px;}
+  .theme-chip{display:block; width:100%; text-align:left; font-family:'IBM Plex Mono', monospace; font-size:11.5px; padding:8px 10px; border:1px solid var(--rule-strong); background:var(--paper-card); color:var(--ink-soft); margin-bottom:8px; cursor:pointer;}
+  .theme-chip.on{border-color:var(--gold); color:var(--gold-text); background:var(--gold-bg);}
+  .claims-block{margin-top:20px;}
+  .claim-item{padding:9px 10px; border:1px solid var(--rule); margin-bottom:8px; font-size:12px; cursor:pointer;}
+  .claim-item.sourced{border-left:3px solid var(--cleared);}
+  .claim-item.flagged{border-left:3px solid var(--stamp-red); background:var(--stamp-red-bg);}
+  .claim-item .lbl{display:block; margin-bottom:3px;}
+  .claim-item .src{font-family:'IBM Plex Mono', monospace; font-size:10px; color:var(--ink-faint);}
+  .claim-item.active-hl{box-shadow:0 0 0 2px var(--gold);}
+
+  .footbar{display:flex; align-items:center; justify-content:space-between; padding:14px 30px; border-top:1px solid var(--rule-strong); background:var(--paper-card);}
+  .footbar .note{font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:var(--stamp-red);}
+  .footbar .note.clear{color:var(--cleared);}
+
+  @media (max-width:980px){
+    .workspace{grid-template-columns:1fr;}
+    .outline, .evidence-rail{border:none; border-bottom:1px solid var(--rule-strong);}
+    .rail{width:52px;} .rail-item span.label{display:none;} .rail-item{padding:11px 0; justify-content:center;}
+    .casefile{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="wordmark">GOV<span>PRENEURS</span></div>
+    <div class="casefile">Case file <b>FA8075-24-R-0012</b><br>VA medical logistics resupply</div>
+  </div>
+  <div class="shell">
+    <nav class="rail" aria-label="Proposal drafting stages">
+      <div class="rail-item done"><span class="n">01</span><span class="label">Parse</span></div>
+      <div class="rail-item done"><span class="n">02</span><span class="label">Matrix</span></div>
+      <div class="rail-item done"><span class="n">03</span><span class="label">Themes</span></div>
+      <div class="rail-item active"><span class="n">04</span><span class="label">Draft</span></div>
+      <div class="rail-item"><span class="n">05</span><span class="label">Red team</span></div>
+      <div class="rail-item"><span class="n">06</span><span class="label">Gates</span></div>
+    </nav>
+
+    <div class="workspace">
+      <aside class="outline" id="outline">
+        <div class="outline-vol">Volume I — Technical &amp; mgmt</div>
+        <button class="outline-item" data-section="mgmt" onclick="showSection('mgmt')">
+          <span class="t">Management approach</span><span class="c" id="cnt-mgmt">5 of 6 rows closed</span>
+        </button>
+        <button class="outline-item active" data-section="tech" onclick="showSection('tech')">
+          <span class="t">Technical approach</span><span class="c" id="cnt-tech">4 of 9 rows closed</span>
+        </button>
+        <div class="outline-vol">Volume II — Past performance</div>
+        <button class="outline-item" data-section="past" onclick="showSection('past')">
+          <span class="t">Past performance</span><span class="c" id="cnt-past">0 of 5 rows closed</span>
+        </button>
+        <div class="outline-vol">Volume III — Price</div>
+        <button class="outline-item" data-section="price" onclick="showSection('price')">
+          <span class="t">Price narrative</span><span class="c" id="cnt-price">0 of 2 rows closed</span>
+        </button>
+      </aside>
+
+      <main class="draftpane" id="draftpane"></main>
+
+      <aside class="evidence-rail">
+        <div class="rail-title">Win themes — click to trace</div>
+        <button class="theme-chip" data-theme="transition" onclick="toggleTheme(this)">Zero-transition-risk team</button>
+        <button class="theme-chip" data-theme="rapid" onclick="toggleTheme(this)">Boots on base in 30 min</button>
+        <button class="theme-chip" data-theme="continuity" onclick="toggleTheme(this)">Workforce continuity</button>
+        <div class="claims-block">
+          <div class="rail-title">Claims in this section</div>
+          <div id="claims-list"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="footbar">
+    <span class="note" id="foot-note">1 claim still needs evidence before this section is clean</span>
+    <button class="cta" id="cta">Send to red team →</button>
+  </div>
+</div>
+
+<script>
+let unresolved = 1;
+
+const sections = {
+  tech: {
+    title: "Technical approach",
+    sub: "Volume I · feeds M.2 · 4 of 9 matrix rows closed",
+    html: `
+      <div class="para-wrap">
+        <button class="refine-btn" onclick="openRefine(this)">Refine</button>
+        <div class="para-text">Our team brings three years of continuous, incident-free service at Fort Bragg<span class="claim-marker" data-claim="c1" onclick="hl('c1')" title="Sourced">●</span> directly relevant to the technical demands of this contract. We propose a transition-in period of 21 days<span class="claim-marker" data-claim="c2" onclick="hl('c2')" title="Sourced">●</span>, five days ahead of the RFP's 30-day allowance, built on a documented handover protocol developed during that prior contract.</div>
+        <div class="refine-box" id="refine-p1">
+          <button class="chip-btn" onclick="refine('p1','concise')">More concise</button>
+          <button class="chip-btn" onclick="refine('p1','theme')">Tie to transition-risk theme</button>
+        </div>
+      </div>
+      <div class="para-wrap">
+        <button class="refine-btn" onclick="openRefine(this)">Refine</button>
+        <div class="para-text">Our safety record includes <span class="flag-sentence" data-claim="c3" onclick="toggleFlag(this)">a 40% reduction in incident rates versus industry benchmarks</span><span class="claim-marker-none"></span> — this figure could not be matched to a source on file.
+          <div class="flag-actions" id="flag-c3">
+            <button class="mini-btn evidence" onclick="openPicker('c3')">Add evidence</button>
+            <button class="mini-btn" onclick="editClaim('c3', this)">Edit</button>
+            <button class="mini-btn danger" onclick="deleteClaim('c3', this)">Delete</button>
+          </div>
+          <div class="evidence-picker" id="picker-c3">
+            <button onclick="resolveWithEvidence('c3','Capability statement — safety section')">Capability statement — safety section</button>
+            <button onclick="resolveWithEvidence('c3','Past performance file — Bragg incident log')">Past performance file — Bragg incident log</button>
+            <button onclick="resolveWithEvidence('c3','Mentor session 2 — safety discussion')">Mentor session 2 — safety discussion</button>
+          </div>
+        </div>
+        <div class="refine-box" id="refine-p2">
+          <button class="chip-btn" onclick="refine('p2','concise')">More concise</button>
+        </div>
+      </div>
+      <div class="para-wrap">
+        <button class="refine-btn" onclick="openRefine(this)">Refine</button>
+        <div class="para-text">Because our headquarters sits twelve minutes from the main gate<span class="claim-marker" data-claim="c4" onclick="hl('c4')" title="Sourced">●</span>, service calls receive an on-site response within thirty minutes of notification — <span class="theme-target" data-theme="rapid">not the extended mobilization window some incumbents require to bring in replacement crews</span>.</div>
+      </div>`,
+    claims: [
+      {id:'c1', label:'3 years incident-free at Fort Bragg', src:'Past performance file', state:'sourced'},
+      {id:'c2', label:'21-day transition timeline', src:'Handover protocol document', state:'sourced'},
+      {id:'c3', label:'40% reduction in incident rate vs. benchmark', src:'Not yet sourced', state:'flagged'},
+      {id:'c4', label:'HQ twelve minutes from main gate', src:'Capability statement', state:'sourced'}
+    ]
+  },
+  mgmt: {
+    title: "Management approach",
+    sub: "Volume I · feeds M.1 · 5 of 6 matrix rows closed",
+    html: `
+      <div class="para-wrap">
+        <button class="refine-btn" onclick="openRefine(this)">Refine</button>
+        <div class="para-text">Our key personnel roster is unchanged from the team that completed three consecutive option years at Fort Bragg<span class="claim-marker" data-claim="m1" onclick="hl('m1')" title="Sourced">●</span>, with a 92% crew retention rate over that period<span class="claim-marker" data-claim="m2" onclick="hl('m2')" title="Sourced">●</span> — <span class="theme-target" data-theme="continuity">the same faces on base, rotation after rotation</span>.</div>
+      </div>`,
+    claims: [
+      {id:'m1', label:'Same key personnel across 3 option years', src:'Past performance file', state:'sourced'},
+      {id:'m2', label:'92% crew retention', src:'Past performance file', state:'sourced'}
+    ]
+  },
+  past: { title:"Past performance", sub:"Volume II · feeds M.3 · 0 of 5 matrix rows closed", empty:true, key:'past' },
+  price: { title:"Price narrative", sub:"Volume III · feeds M.4 · 0 of 2 matrix rows closed", empty:true, key:'price' }
+};
+
+const draftedContent = {
+  past: `<div class="para-wrap"><div class="para-text">Across three past performance references of comparable scope<span class="claim-marker" data-claim="p1" onclick="hl('p1')" title="Sourced">●</span>, our firm has consistently received CPARS ratings of Satisfactory or above<span class="claim-marker" data-claim="p2" onclick="hl('p2')" title="Sourced">●</span>, with no negative past performance findings on file.</div></div>`,
+  price: `<div class="para-wrap"><div class="para-text">Our pricing reflects the CLIN structure required in attachment 4<span class="claim-marker" data-claim="pr1" onclick="hl('pr1')" title="Sourced">●</span>, with labor rates consistent with our current Fort Bragg contract vehicle.</div></div>`
+};
+const draftedClaims = {
+  past: [{id:'p1', label:'3 references of comparable scope', src:'Past performance file', state:'sourced'},
+         {id:'p2', label:'CPARS Satisfactory or above', src:'Past performance file', state:'sourced'}],
+  price: [{id:'pr1', label:'CLIN structure matches attachment 4', src:'Pricing worksheet', state:'sourced'}]
+};
+
+function renderClaims(list){
+  const el = document.getElementById('claims-list');
+  el.innerHTML = list.map(c =>
+    `<div class="claim-item ${c.state}" data-claim="${c.id}" onclick="hl('${c.id}')">
+      <span class="lbl">${c.label}</span><span class="src">${c.src}</span>
+    </div>`).join('');
+}
+
+function showSection(key){
+  document.querySelectorAll('.outline-item').forEach(b => b.classList.toggle('active', b.dataset.section === key));
+  const s = sections[key];
+  const pane = document.getElementById('draftpane');
+  if(s.empty){
+    pane.innerHTML = `<h2>${s.title}</h2><p class="sub">${s.sub}</p>
+      <div class="empty-state"><p>Nothing drafted yet for this section.</p>
+      <button class="cta" onclick="draftSection('${key}')">Draft this section</button></div>`;
+    renderClaims([]);
+  } else {
+    pane.innerHTML = `<h2>${s.title}</h2><p class="sub">${s.sub}</p>${s.html}`;
+    renderClaims(s.claims);
+  }
+}
+
+function draftSection(key){
+  const pane = document.getElementById('draftpane');
+  const s = sections[key];
+  pane.innerHTML = `<h2>${s.title}</h2><p class="sub">${s.sub}</p>
+    <div class="empty-state"><div class="gen-lines" id="gen-${key}">
+      <div>Pulling matching evidence from your files…</div>
+      <div>Checking claims against past performance…</div>
+      <div>Writing first pass…</div>
+    </div></div>`;
+  const lines = pane.querySelectorAll('.gen-lines div');
+  lines.forEach((l,i) => setTimeout(() => l.classList.add('show'), 300 + i*450));
+  setTimeout(() => {
+    pane.innerHTML = `<h2>${s.title}</h2><p class="sub">${s.sub}</p>${draftedContent[key]}`;
+    renderClaims(draftedClaims[key]);
+    const cnt = document.getElementById('cnt-' + key);
+    const total = key === 'past' ? 5 : 2;
+    cnt.textContent = total + ' of ' + total + ' rows closed';
+    cnt.closest('.outline-item').classList.add('complete');
+  }, 300 + lines.length*450 + 400);
+}
+
+function hl(id){
+  document.querySelectorAll('[data-claim="'+id+'"]').forEach(el => el.classList.toggle('active-hl'));
+}
+
+function toggleFlag(el){
+  const id = el.dataset.claim;
+  const actions = document.getElementById('flag-' + id);
+  actions.classList.toggle('open');
+}
+
+function openPicker(id){
+  document.getElementById('picker-' + id).classList.toggle('open');
+}
+
+function resolveWithEvidence(id, sourceLabel){
+  const span = document.querySelector('.flag-sentence[data-claim="'+id+'"]');
+  span.classList.remove('flag-sentence');
+  span.insertAdjacentHTML('afterend', '<span class="claim-marker" data-claim="'+id+'" onclick="hl(\\''+id+'\\')" title="Sourced">●</span>');
+  document.getElementById('flag-' + id).classList.remove('open');
+  document.getElementById('picker-' + id).classList.remove('open');
+  const item = document.querySelector('.claim-item[data-claim="'+id+'"]');
+  item.classList.remove('flagged'); item.classList.add('sourced');
+  item.querySelector('.src').textContent = sourceLabel;
+  unresolved = Math.max(0, unresolved - 1);
+  updateFoot();
+}
+
+function editClaim(id, btn){
+  const wrap = btn.closest('.para-wrap').querySelector('.flag-sentence[data-claim="'+id+'"]') || btn.closest('.para-wrap').querySelector('span[data-claim="'+id+'"]');
+  wrap.setAttribute('contenteditable','true');
+  wrap.focus();
+  wrap.classList.remove('flag-sentence');
+  wrap.style.background='transparent'; wrap.style.borderBottom='1px dashed var(--gold)';
+  document.getElementById('flag-' + id).classList.remove('open');
+  const item = document.querySelector('.claim-item[data-claim="'+id+'"]');
+  item.classList.remove('flagged');
+  item.querySelector('.src').textContent = 'Edited — no longer an unverified claim';
+  unresolved = Math.max(0, unresolved - 1);
+  updateFoot();
+}
+
+function deleteClaim(id, btn){
+  const wrap = btn.closest('.para-wrap').querySelector('.flag-sentence[data-claim="'+id+'"]');
+  if(wrap) wrap.remove();
+  btn.closest('.flag-actions').remove();
+  const picker = document.getElementById('picker-' + id);
+  if(picker) picker.remove();
+  const item = document.querySelector('.claim-item[data-claim="'+id+'"]');
+  if(item) item.remove();
+  unresolved = Math.max(0, unresolved - 1);
+  updateFoot();
+}
+
+function updateFoot(){
+  const note = document.getElementById('foot-note');
+  const cta = document.getElementById('cta');
+  if(unresolved <= 0){
+    note.textContent = 'Every claim in this section is sourced or resolved';
+    note.classList.add('clear');
+    cta.classList.remove('disabled');
+  } else {
+    note.textContent = unresolved + ' claim' + (unresolved>1?'s':'') + ' still needs evidence before this section is clean';
+    note.classList.remove('clear');
+  }
+}
+
+function toggleTheme(btn){
+  btn.classList.toggle('on');
+  const theme = btn.dataset.theme;
+  document.querySelectorAll('[data-theme="'+theme+'"]').forEach(el => el.classList.toggle('theme-hl'));
+}
+
+function openRefine(btn){
+  const box = btn.closest('.para-wrap').querySelector('.refine-box');
+  if(box) box.classList.toggle('open');
+}
+
+function refine(pid, mode){
+  // demo-only rewrite to show the mechanic actually functions
+  const wrap = event.target.closest('.para-wrap');
+  const p = wrap.querySelector('.para-text');
+  if(mode === 'concise'){
+    p.textContent = p.textContent.split('.').slice(0,1).join('.') + '.';
+  } else if(mode === 'theme'){
+    p.innerHTML += ' <span class="theme-target" data-theme="transition">This is the same continuity the evaluator is scoring for under M.2.</span>';
+  }
+}
+
+showSection('tech');
+updateFoot();
+</script>
+</body>
+</html>

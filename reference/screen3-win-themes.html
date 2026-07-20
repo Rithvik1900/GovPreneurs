@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GovPreneurs — Win themes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EDE7D6; --paper-card:#F8F4E8; --ink:#1F2A38; --ink-soft:#4B5A68; --ink-faint:#8B8A78;
+    --rule:#D6CDB4; --rule-strong:#B9AE90;
+    --stamp-red:#9B3A2C; --stamp-red-bg:#F1DFD9;
+    --cleared:#2F5233; --cleared-bg:#E1E8DD;
+    --gold:#A9863C; --gold-bg:#F1E9D3; --gold-text:#7A5F26;
+    --rail-bg:#1B2530; --rail-text:#CFC9B6; --rail-text-dim:#6E7885;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--paper); color:var(--ink); font-family:'IBM Plex Serif', serif; min-height:100vh;}
+  .app{display:flex; flex-direction:column; min-height:100vh;}
+  .topbar{display:flex; align-items:center; justify-content:space-between; padding:18px 32px; border-bottom:1px solid var(--rule-strong);}
+  .wordmark{font-family:'IBM Plex Mono', monospace; font-weight:600; font-size:13px; letter-spacing:0.14em;}
+  .wordmark span{color:var(--gold);}
+  .casefile{font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--ink-soft); text-align:right; line-height:1.5;}
+  .casefile b{color:var(--ink); font-weight:600;}
+  .shell{display:flex; flex:1; min-height:0;}
+  .rail{width:196px; flex-shrink:0; background:var(--rail-bg); padding:28px 0; display:flex; flex-direction:column; gap:2px;}
+  .rail-item{display:flex; align-items:center; gap:10px; padding:11px 22px; font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--rail-text-dim); border-left:2px solid transparent;}
+  .rail-item .n{width:16px; text-align:right; font-weight:600;}
+  .rail-item.done{color:var(--rail-text);}
+  .rail-item.done .n::after{content:"✓"; margin-left:4px; color:var(--gold);}
+  .rail-item.active{color:var(--rail-text); border-left:2px solid var(--gold); background:rgba(169,134,60,0.08);}
+  .rail-item.active .n{color:var(--gold);}
+  .stage{flex:1; display:flex; justify-content:center; padding:44px 24px 64px;}
+  .col{width:100%; max-width:700px;}
+  .head{margin-bottom:20px;}
+  .head h1{font-size:20px; font-weight:600; margin:0 0 6px;}
+  .head p{font-family:'IBM Plex Mono', monospace; font-size:12.5px; color:var(--ink-soft); margin:0;}
+
+  .tally{background:var(--paper-card); border:1px solid var(--rule-strong); padding:14px 22px; margin-bottom:22px; display:flex; gap:22px; font-family:'IBM Plex Mono', monospace; font-size:12px;}
+  .tally b{font-weight:600;}
+  .tally .accepted b{color:var(--cleared);}
+  .tally .rejected b{color:var(--stamp-red);}
+  .tally .proposed b{color:var(--ink-soft);}
+
+  .theme-card{background:var(--paper-card); border:1px solid var(--rule-strong); border-left:3px solid var(--rule-strong); padding:18px 22px; margin-bottom:16px; transition:border-color 0.25s ease;}
+  .theme-card[data-state="accepted"]{border-left-color:var(--cleared);}
+  .theme-card[data-state="rejected"]{border-left-color:var(--stamp-red); opacity:0.75;}
+
+  .theme-head{display:flex; align-items:flex-start; justify-content:space-between; gap:14px; margin-bottom:10px;}
+  .theme-title{font-size:16px; font-weight:600; line-height:1.4; outline:none;}
+  .theme-title[contenteditable="true"]{border-bottom:1px dashed var(--gold);}
+  .theme-card[data-state="rejected"] .theme-title{text-decoration:line-through; color:var(--ink-soft);}
+
+  .status-pill{font-family:'IBM Plex Mono', monospace; font-size:10.5px; font-weight:600; padding:4px 10px; border:1px solid var(--ink-faint); color:var(--ink-faint); white-space:nowrap; flex-shrink:0;}
+  .status-pill[data-state="accepted"]{border-color:var(--cleared); color:var(--cleared); background:var(--cleared-bg);}
+  .status-pill[data-state="rejected"]{border-color:var(--stamp-red); color:var(--stamp-red); background:var(--stamp-red-bg);}
+
+  .theme-quote{font-style:italic; font-size:13.5px; color:var(--ink-soft); border-left:2px solid var(--rule-strong); padding:4px 0 4px 14px; margin-bottom:10px;}
+  .theme-quote cite{display:block; font-family:'IBM Plex Mono', monospace; font-style:normal; font-size:10.5px; color:var(--ink-faint); margin-top:3px;}
+  .theme-evidence{font-size:13.5px; margin-bottom:10px;}
+
+  .theme-tags{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;}
+  .tag{font-family:'IBM Plex Mono', monospace; font-size:10.5px; padding:2px 8px; border:1px solid var(--rule-strong); color:var(--ink-soft);}
+  .tag.scored{border-color:var(--gold); color:var(--gold-text); background:var(--gold-bg);}
+  .tag.ghost{border-style:dashed; border-color:var(--gold); color:var(--gold-text); font-style:italic;}
+
+  .reject-reason{font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:var(--stamp-red); margin-bottom:10px;}
+
+  .source-panel{max-height:0; overflow:hidden; transition:max-height 0.3s ease;}
+  .source-panel.open{max-height:140px;}
+  .source-panel-inner{font-size:13px; font-style:italic; color:var(--ink-soft); border-left:2px solid var(--rule-strong); padding:6px 0 6px 14px; margin-bottom:10px;}
+  .source-panel-inner cite{display:block; font-family:'IBM Plex Mono', monospace; font-style:normal; font-size:10.5px; color:var(--ink-faint); margin-top:4px;}
+
+  .reject-field{max-height:0; overflow:hidden; transition:max-height 0.3s ease;}
+  .reject-field.open{max-height:130px;}
+  .reject-field textarea{width:100%; font-family:'IBM Plex Serif', serif; font-size:13px; color:var(--ink); background:var(--paper); border:1px solid var(--stamp-red); padding:8px 10px; resize:vertical; min-height:44px; margin-bottom:8px;}
+  .reject-field textarea::placeholder{color:var(--ink-faint); font-family:'IBM Plex Mono', monospace; font-size:11.5px;}
+
+  .theme-actions{display:flex; align-items:center; justify-content:space-between; gap:12px; border-top:1px solid var(--rule); padding-top:12px;}
+  .link-btn{font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--ink-soft); background:none; border:none; text-decoration:underline; cursor:pointer; padding:0;}
+  .btn-group{display:flex; gap:8px;}
+  .mini-btn{font-family:'IBM Plex Mono', monospace; font-size:11px; font-weight:600; padding:6px 12px; border:1px solid var(--rule-strong); background:transparent; color:var(--ink-soft); cursor:pointer; transition:all 0.2s ease;}
+  .mini-btn.accept:hover{border-color:var(--cleared); color:var(--cleared); background:var(--cleared-bg);}
+  .mini-btn.reject:hover{border-color:var(--stamp-red); color:var(--stamp-red); background:var(--stamp-red-bg);}
+  .mini-btn.confirm{border-color:var(--stamp-red); color:var(--stamp-red);}
+  .mini-btn.confirm:hover{background:var(--stamp-red); color:var(--paper-card);}
+
+  .find-more{width:100%; font-family:'IBM Plex Mono', monospace; font-size:12.5px; color:var(--gold-text); background:var(--gold-bg); border:1px dashed var(--gold); padding:12px; cursor:pointer; margin-bottom:22px;}
+  .find-more:hover{background:var(--gold); color:var(--paper-card);}
+
+  .foot{display:flex; align-items:center; justify-content:space-between; margin-top:8px;}
+  .foot-note{font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:var(--ink-soft);}
+  button.cta{font-family:'IBM Plex Mono', monospace; font-size:13px; font-weight:600; color:var(--ink-faint); background:transparent; border:1px solid var(--rule-strong); padding:12px 22px; cursor:not-allowed; transition:all 0.2s ease;}
+  button.cta.ready{color:var(--cleared); border-color:var(--cleared); cursor:pointer;}
+  button.cta.ready:hover{background:var(--cleared); color:var(--paper-card);}
+  button.cta:focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
+
+  @media (max-width:640px){
+    .rail{width:52px;} .rail-item span.label{display:none;} .rail-item{padding:11px 0; justify-content:center;}
+    .casefile{display:none;} .stage{padding:24px 12px 48px;} .tally{flex-wrap:wrap; gap:12px;}
+  }
+  @media (prefers-reduced-motion: reduce){ .theme-card, .source-panel, .reject-field, button.cta{transition:none;} }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="wordmark">GOV<span>PRENEURS</span></div>
+    <div class="casefile">Case file <b>FA8075-24-R-0012</b><br>VA medical logistics resupply</div>
+  </div>
+  <div class="shell">
+    <nav class="rail" aria-label="Proposal drafting stages">
+      <div class="rail-item done"><span class="n">01</span><span class="label">Parse</span></div>
+      <div class="rail-item done"><span class="n">02</span><span class="label">Matrix</span></div>
+      <div class="rail-item active"><span class="n">03</span><span class="label">Themes</span></div>
+      <div class="rail-item"><span class="n">04</span><span class="label">Draft</span></div>
+      <div class="rail-item"><span class="n">05</span><span class="label">Red team</span></div>
+      <div class="rail-item"><span class="n">06</span><span class="label">Gates</span></div>
+    </nav>
+
+    <main class="stage">
+      <div class="col">
+        <div class="head">
+          <h1>Win themes</h1>
+          <p>What you're actually arguing — mined from your mentor sessions, your Grant conversation, and your past performance</p>
+        </div>
+
+        <div class="tally">
+          <span class="accepted">Accepted <b id="c-accepted">0</b></span>
+          <span class="rejected">Rejected <b id="c-rejected">1</b></span>
+          <span class="proposed">Proposed <b id="c-proposed">3</b></span>
+        </div>
+
+        <div id="theme-list">
+
+          <div class="theme-card" data-state="proposed">
+            <div class="theme-head">
+              <div class="theme-title" contenteditable="false">Zero-transition-risk, incumbent-caliber team — without incumbent pricing</div>
+              <div class="status-pill" data-state="proposed">Proposed</div>
+            </div>
+            <div class="theme-quote">"My biggest fear is looking too small for a base this size."<cite>— you, to Grant, June 14</cite></div>
+            <div class="theme-evidence"><b>Evidence:</b> your Fort Bragg contract, 2019–2022 — 3 years, zero missed inspections</div>
+            <div class="theme-tags">
+              <span class="tag scored">Wins L.3.2.1</span>
+              <span class="tag scored">Wins L.3.3.1</span>
+              <span class="tag ghost">Ghosts incumbent cost overrun — speculative</span>
+            </div>
+            <div class="source-panel"><div class="source-panel-inner">"Honestly my biggest worry is they'll look at us and think we're too small for a base this size. We're not — we ran three years at Bragg without a single missed inspection."<cite>Grant conversation, June 14, 10:42am</cite></div></div>
+            <div class="reject-field"><textarea placeholder="Why doesn't this theme work? (required)"></textarea><button class="mini-btn confirm" onclick="confirmReject(this)">Confirm reject</button></div>
+            <div class="theme-actions">
+              <button class="link-btn" onclick="toggleSource(this)">Where did this come from?</button>
+              <div class="btn-group">
+                <button class="mini-btn accept" onclick="setState(this,'accepted')">Accept</button>
+                <button class="mini-btn" onclick="editTheme(this)">Edit</button>
+                <button class="mini-btn reject" onclick="openReject(this)">Reject</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="theme-card" data-state="proposed">
+            <div class="theme-head">
+              <div class="theme-title" contenteditable="false">Boots on base within 30 minutes — not 30 days</div>
+              <div class="status-pill" data-state="proposed">Proposed</div>
+            </div>
+            <div class="theme-quote">"Past performance you can drive to matters more than past performance on paper."<cite>— your mentor (Ret. Special Forces), session 2</cite></div>
+            <div class="theme-evidence"><b>Evidence:</b> your HQ is 12 minutes from the main gate; response-time clause in your Bragg contract file</div>
+            <div class="theme-tags">
+              <span class="tag scored">Wins L.3.2.4</span>
+            </div>
+            <div class="source-panel"><div class="source-panel-inner">"Look — proposal reviewers who've actually worked the base care about response time more than any paragraph. If you can get boots there in 30 minutes and the incumbent's crew commutes an hour, say that plainly."<cite>Mentor session 2, transcript line 118</cite></div></div>
+            <div class="reject-field"><textarea placeholder="Why doesn't this theme work? (required)"></textarea><button class="mini-btn confirm" onclick="confirmReject(this)">Confirm reject</button></div>
+            <div class="theme-actions">
+              <button class="link-btn" onclick="toggleSource(this)">Where did this come from?</button>
+              <div class="btn-group">
+                <button class="mini-btn accept" onclick="setState(this,'accepted')">Accept</button>
+                <button class="mini-btn" onclick="editTheme(this)">Edit</button>
+                <button class="mini-btn reject" onclick="openReject(this)">Reject</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="theme-card" data-state="proposed">
+            <div class="theme-head">
+              <div class="theme-title" contenteditable="false">Veteran-owned workforce continuity — same crew, every rotation</div>
+              <div class="status-pill" data-state="proposed">Proposed</div>
+            </div>
+            <div class="theme-quote">"I've heard the incumbent has huge turnover — is that something I can use?"<cite>— you, to Grant, June 16</cite></div>
+            <div class="theme-evidence"><b>Evidence:</b> 92% crew retention across your 3-year contract, per your Past Performance file</div>
+            <div class="theme-tags">
+              <span class="tag scored">Wins L.3.3.1</span>
+              <span class="tag scored">Wins L.4.2.1</span>
+            </div>
+            <div class="source-panel"><div class="source-panel-inner">"I keep hearing from folks on base that the current contractor's crew changes constantly. If that's true and we can't verify it, is that something I should even bring up?"<cite>Grant conversation, June 16, 3:05pm</cite></div></div>
+            <div class="reject-field"><textarea placeholder="Why doesn't this theme work? (required)"></textarea><button class="mini-btn confirm" onclick="confirmReject(this)">Confirm reject</button></div>
+            <div class="theme-actions">
+              <button class="link-btn" onclick="toggleSource(this)">Where did this come from?</button>
+              <div class="btn-group">
+                <button class="mini-btn accept" onclick="setState(this,'accepted')">Accept</button>
+                <button class="mini-btn" onclick="editTheme(this)">Edit</button>
+                <button class="mini-btn reject" onclick="openReject(this)">Reject</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="theme-card" data-state="rejected">
+            <div class="theme-head">
+              <div class="theme-title">Cost savings through proprietary automation tooling</div>
+              <div class="status-pill" data-state="rejected">Rejected</div>
+            </div>
+            <div class="theme-evidence"><b>Evidence offered:</b> none on file</div>
+            <div class="reject-reason">Rejected — reason: "We don't actually have automation tooling. This would be an unsubstantiated claim in a document I'm signing."</div>
+            <div class="theme-actions">
+              <span class="foot-note">Rejected themes stay visible — Red Team checks the draft never quietly reintroduces this claim</span>
+            </div>
+          </div>
+
+        </div>
+
+        <button class="find-more" onclick="findAnother()">+ Find me a theme I haven't thought of</button>
+
+        <div class="foot">
+          <span class="foot-note" id="foot-hint">Accept at least one theme to start the draft</span>
+          <button class="cta" id="cta">Start the draft →</button>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+function recount(){
+  const cards = document.querySelectorAll('.theme-card');
+  let accepted = 0, rejected = 0, proposed = 0;
+  cards.forEach(c => {
+    const s = c.getAttribute('data-state');
+    if(s === 'accepted') accepted++;
+    else if(s === 'rejected') rejected++;
+    else proposed++;
+  });
+  document.getElementById('c-accepted').textContent = accepted;
+  document.getElementById('c-rejected').textContent = rejected;
+  document.getElementById('c-proposed').textContent = proposed;
+  const cta = document.getElementById('cta');
+  const hint = document.getElementById('foot-hint');
+  if(accepted > 0){
+    cta.classList.add('ready');
+    hint.textContent = accepted + " theme" + (accepted > 1 ? "s" : "") + " will anchor your draft";
+  } else {
+    cta.classList.remove('ready');
+    hint.textContent = "Accept at least one theme to start the draft";
+  }
+}
+
+function setState(btn, state){
+  const card = btn.closest('.theme-card');
+  card.setAttribute('data-state', state);
+  card.querySelector('.status-pill').setAttribute('data-state', state);
+  card.querySelector('.status-pill').textContent = state.charAt(0).toUpperCase() + state.slice(1);
+  card.querySelector('.reject-field').classList.remove('open');
+  recount();
+}
+
+function editTheme(btn){
+  const title = btn.closest('.theme-card').querySelector('.theme-title');
+  const editing = title.getAttribute('contenteditable') === 'true';
+  title.setAttribute('contenteditable', editing ? 'false' : 'true');
+  btn.textContent = editing ? 'Edit' : 'Save';
+  if(!editing) title.focus();
+}
+
+function toggleSource(btn){
+  const panel = btn.closest('.theme-card').querySelector('.source-panel');
+  panel.classList.toggle('open');
+}
+
+function openReject(btn){
+  const card = btn.closest('.theme-card');
+  card.querySelector('.reject-field').classList.add('open');
+  card.querySelector('.source-panel').classList.remove('open');
+}
+
+function confirmReject(btn){
+  const card = btn.closest('.theme-card');
+  const ta = card.querySelector('.reject-field textarea');
+  if(ta.value.trim().length === 0){
+    ta.style.borderColor = 'var(--stamp-red)';
+    ta.focus();
+    return;
+  }
+  card.setAttribute('data-state', 'rejected');
+  card.querySelector('.status-pill').setAttribute('data-state', 'rejected');
+  card.querySelector('.status-pill').textContent = 'Rejected';
+  const reasonDiv = document.createElement('div');
+  reasonDiv.className = 'reject-reason';
+  reasonDiv.textContent = 'Rejected — reason: "' + ta.value.trim() + '"';
+  card.querySelector('.theme-evidence').insertAdjacentElement('afterend', reasonDiv);
+  card.querySelector('.reject-field').remove();
+  card.querySelector('.theme-tags')?.remove();
+  card.querySelector('.source-panel')?.remove();
+  recount();
+}
+
+let extraCount = 0;
+function findAnother(){
+  extraCount++;
+  const list = document.getElementById('theme-list');
+  const div = document.createElement('div');
+  div.className = 'theme-card';
+  div.setAttribute('data-state', 'proposed');
+  div.innerHTML = '<div class="theme-head"><div class="theme-title" contenteditable="false">Zero lost-time safety incidents across 3 federal contracts</div><div class="status-pill" data-state="proposed">Proposed</div></div>' +
+    '<div class="theme-quote">Mined just now from your Past Performance file and safety records — not yet discussed with a mentor or Grant.<cite>Newly surfaced — not from a prior conversation</cite></div>' +
+    '<div class="theme-evidence"><b>Evidence:</b> zero OSHA-recordable incidents, 2019–present</div>' +
+    '<div class="theme-tags"><span class="tag scored">Wins L.3.5.2</span><span class="tag ghost">Untested — you have not discussed this angle yet</span></div>' +
+    '<div class="reject-field"><textarea placeholder="Why doesn\\'t this theme work? (required)"></textarea><button class="mini-btn confirm" onclick="confirmReject(this)">Confirm reject</button></div>' +
+    '<div class="theme-actions"><span class="foot-note">Newly mined — review before relying on it</span>' +
+    '<div class="btn-group"><button class="mini-btn accept" onclick="setState(this,\\'accepted\\')">Accept</button><button class="mini-btn" onclick="editTheme(this)">Edit</button><button class="mini-btn reject" onclick="openReject(this)">Reject</button></div></div>';
+  list.appendChild(div);
+  recount();
+}
+
+recount();
+</script>
+</body>
+</html>

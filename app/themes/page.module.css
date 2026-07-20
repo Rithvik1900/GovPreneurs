@@ -1,0 +1,195 @@
+.tally {
+  background: var(--paper-card);
+  border: 1px solid var(--rule-strong);
+  padding: 14px 22px;
+  margin-bottom: 22px;
+  display: flex;
+  gap: 22px;
+  font-family: var(--font-mono), "IBM Plex Mono", monospace;
+  font-size: 12px;
+  flex-wrap: wrap;
+}
+.tally b {
+  font-weight: 600;
+}
+.accepted b {
+  color: var(--cleared);
+}
+.rejected b {
+  color: var(--stamp-red);
+}
+.proposed b {
+  color: var(--ink-soft);
+}
+
+.themeCard {
+  background: var(--paper-card);
+  border: 1px solid var(--rule-strong);
+  border-left: 3px solid var(--rule-strong);
+  padding: 18px 22px;
+  margin-bottom: 16px;
+  transition: border-color 0.25s ease;
+}
+.themeCard[data-state="accepted"] {
+  border-left-color: var(--cleared);
+}
+.themeCard[data-state="rejected"] {
+  border-left-color: var(--stamp-red);
+  opacity: 0.75;
+}
+
+.themeHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+.themeTitle {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  outline: none;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  color: inherit;
+  width: 100%;
+  padding: 0;
+}
+.themeTitle:disabled {
+  cursor: default;
+}
+.themeTitleEditing {
+  border-bottom: 1px dashed var(--gold);
+}
+.themeCard[data-state="rejected"] .themeTitle {
+  text-decoration: line-through;
+  color: var(--ink-soft);
+}
+
+.themeQuote {
+  font-style: italic;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  border-left: 2px solid var(--rule-strong);
+  padding: 4px 0 4px 14px;
+  margin-bottom: 10px;
+}
+.themeQuote cite {
+  display: block;
+  font-family: var(--font-mono), "IBM Plex Mono", monospace;
+  font-style: normal;
+  font-size: 10.5px;
+  color: var(--ink-faint);
+  margin-top: 3px;
+}
+.themeEvidence {
+  font-size: 13.5px;
+  margin-bottom: 10px;
+}
+
+.themeTags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.rejectReason {
+  font-family: var(--font-mono), "IBM Plex Mono", monospace;
+  font-size: 11.5px;
+  color: var(--stamp-red);
+  margin-bottom: 10px;
+}
+
+.sourcePanel {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+}
+.sourcePanel.open {
+  max-height: 160px;
+}
+.sourcePanelInner {
+  font-size: 13px;
+  font-style: italic;
+  color: var(--ink-soft);
+  border-left: 2px solid var(--rule-strong);
+  padding: 6px 0 6px 14px;
+  margin-bottom: 10px;
+}
+.sourcePanelInner cite {
+  display: block;
+  font-family: var(--font-mono), "IBM Plex Mono", monospace;
+  font-style: normal;
+  font-size: 10.5px;
+  color: var(--ink-faint);
+  margin-top: 4px;
+}
+
+.rejectField {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+}
+.rejectField.open {
+  max-height: 150px;
+}
+.rejectField textarea {
+  width: 100%;
+  font-family: var(--font-serif), "IBM Plex Serif", serif;
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--stamp-red);
+  padding: 8px 10px;
+  resize: vertical;
+  min-height: 44px;
+  margin-bottom: 8px;
+}
+.rejectField textarea::placeholder {
+  color: var(--ink-faint);
+  font-family: var(--font-mono), "IBM Plex Mono", monospace;
+  font-size: 11.5px;
+}
+
+.themeActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--rule);
+  padding-top: 12px;
+  flex-wrap: wrap;
+}
+.linkBtn {
+  font-family: var(--font-mono), "IBM Plex Mono", monospace;
+  font-size: 11px;
+  color: var(--ink-soft);
+  background: none;
+  border: none;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+}
+.btnGroup {
+  display: flex;
+  gap: 8px;
+}
+
+.findMore {
+  width: 100%;
+  font-family: var(--font-mono), "IBM Plex Mono", monospace;
+  font-size: 12.5px;
+  color: var(--gold-text);
+  background: var(--gold-bg);
+  border: 1px dashed var(--gold);
+  padding: 12px;
+  cursor: pointer;
+  margin-bottom: 22px;
+}
+.findMore:hover {
+  background: var(--gold);
+  color: var(--paper-card);
+}

@@ -1,0 +1,308 @@
+.draftShell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+.workspace {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 210px 1fr 250px;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+.outline {
+  border-right: 1px solid var(--rule-strong);
+  padding: 20px 0;
+}
+.outlineVol {
+  font-family: var(--font-mono), "IBM Plex Mono", monospace;
+  font-size: 10.5px;
+  color: var(--ink-faint);
+  letter-spacing: 0.06em;
+  padding: 10px 18px 4px;
+  text-transform: uppercase;
+}
+.outlineItem {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px 18px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-left: 3px solid transparent;
+  font: inherit;
+  color: inherit;
+}
+.outlineItem .t {
+  font-size: 13px;
+  font-weight: 500;
+  display: block;
+}
+.outlineItem .c {
+  font-family: var(--font-mono), "IBM Plex Mono", monospace;
+  font-size: 10.5px;
+  color: var(--ink-soft);
+  display: block;
+  margin-top: 3px;
+}
+.outlineItem.active {
+  border-left-color: var(--gold);
+  background: var(--paper-card);
+}
+.outlineItem.active .t {
+  color: var(--gold-text);
+}
+.outlineItem.complete .c {
+  color: var(--cleared);
+}
+
+.draftpane {
+  padding: 24px 30px;
+  min-width: 0;
+}
+.draftpane h2 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+.draftpane .sub {
+  font-family: var(--font-mono), "IBM Plex Mono", monospace;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  margin: 0 0 18px;
+}
+.paraWrap {
+  position: relative;
+  margin-bottom: 16px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+}
+.paraWrap:hover {
+  border-color: var(--rule);
+}
+.paraText {
+  font-size: 14.5px;
+  line-height: 1.75;
+}
+.claimMarker {
+  color: var(--cleared);
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0 2px;
+  background: none;
+  border: none;
+  font: inherit;
+}
+.claimMarker.activeHl {
+  background: var(--cleared-bg);
+}
+.flagSentence {
+  background: var(--stamp-red-bg);
+  border-bottom: 2px dashed var(--stamp-red);
+  cursor: pointer;
+  padding: 0;
+  border-left: none;
+  border-right: none;
+  border-top: none;
+  font: inherit;
+  color: inherit;
+}
+.editedSpan {
+  border-bottom: 1px dashed var(--gold);
+}
+.themeHl {
+  background: var(--gold-bg);
+}
+.flagActions {
+  display: none;
+  gap: 8px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+.flagActions.open {
+  display: flex;
+}
+.evidencePicker {
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+  border: 1px solid var(--rule-strong);
+  background: var(--paper);
+  padding: 8px;
+}
+.evidencePicker.open {
+  display: flex;
+}
+.evidencePicker button {
+  text-align: left;
+  font-family: var(--font-mono), "IBM Plex Mono", monospace;
+  font-size: 11px;
+  padding: 6px 8px;
+  border: none;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.evidencePicker button:hover {
+  background: var(--cleared-bg);
+  color: var(--cleared);
+}
+.refineBtn {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  font-family: var(--font-mono), "IBM Plex Mono", monospace;
+  font-size: 10px;
+  color: var(--ink-faint);
+  background: none;
+  border: 1px solid var(--rule);
+  padding: 3px 8px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.paraWrap:hover .refineBtn,
+.refineBtn:focus-visible {
+  opacity: 1;
+}
+.refineBox {
+  display: none;
+  margin-top: 8px;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.refineBox.open {
+  display: flex;
+}
+.chipBtn {
+  font-family: var(--font-mono), "IBM Plex Mono", monospace;
+  font-size: 11px;
+  padding: 5px 10px;
+  border: 1px solid var(--gold);
+  color: var(--gold-text);
+  background: var(--gold-bg);
+  cursor: pointer;
+}
+.chipBtn:hover {
+  background: var(--gold);
+  color: var(--paper-card);
+}
+
+.emptyState {
+  padding: 40px 10px;
+  text-align: center;
+}
+.emptyState p {
+  font-family: var(--font-mono), "IBM Plex Mono", monospace;
+  font-size: 12px;
+  color: var(--ink-soft);
+  margin-bottom: 14px;
+}
+
+.evidenceRail {
+  padding: 20px 18px;
+  border-left: 1px solid var(--rule-strong);
+}
+.railTitle {
+  font-family: var(--font-mono), "IBM Plex Mono", monospace;
+  font-size: 10.5px;
+  color: var(--ink-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 10px;
+}
+.themeChip {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font-family: var(--font-mono), "IBM Plex Mono", monospace;
+  font-size: 11.5px;
+  padding: 8px 10px;
+  border: 1px solid var(--rule-strong);
+  background: var(--paper-card);
+  color: var(--ink-soft);
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+.themeChip.on {
+  border-color: var(--gold);
+  color: var(--gold-text);
+  background: var(--gold-bg);
+}
+.noThemes {
+  font-family: var(--font-mono), "IBM Plex Mono", monospace;
+  font-size: 11.5px;
+  color: var(--ink-faint);
+  font-style: italic;
+}
+.claimsBlock {
+  margin-top: 20px;
+}
+.claimItem {
+  padding: 9px 10px;
+  border: 1px solid var(--rule);
+  margin-bottom: 8px;
+  font-size: 12px;
+  cursor: pointer;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  color: inherit;
+}
+.claimItem.sourced {
+  border-left: 3px solid var(--cleared);
+}
+.claimItem.flagged {
+  border-left: 3px solid var(--stamp-red);
+  background: var(--stamp-red-bg);
+}
+.claimItem .lbl {
+  display: block;
+  margin-bottom: 3px;
+}
+.claimItem .src {
+  font-family: var(--font-mono), "IBM Plex Mono", monospace;
+  font-size: 10px;
+  color: var(--ink-faint);
+}
+.claimItem.activeHl {
+  box-shadow: 0 0 0 2px var(--gold);
+}
+
+.footbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 30px;
+  border-top: 1px solid var(--rule-strong);
+  background: var(--paper-card);
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.note {
+  font-family: var(--font-mono), "IBM Plex Mono", monospace;
+  font-size: 11.5px;
+  color: var(--stamp-red);
+}
+.noteClear {
+  color: var(--cleared);
+}
+
+@media (max-width: 980px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+  .outline,
+  .evidenceRail {
+    border: none;
+    border-bottom: 1px solid var(--rule-strong);
+  }
+}

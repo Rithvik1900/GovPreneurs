@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GovPreneurs — Final gates</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EDE7D6; --paper-card:#F8F4E8; --ink:#1F2A38; --ink-soft:#4B5A68; --ink-faint:#8B8A78;
+    --rule:#D6CDB4; --rule-strong:#B9AE90;
+    --stamp-red:#9B3A2C; --stamp-red-bg:#F1DFD9;
+    --cleared:#2F5233; --cleared-bg:#E1E8DD;
+    --gold:#A9863C; --gold-bg:#F1E9D3; --gold-text:#7A5F26;
+    --rail-bg:#1B2530; --rail-text:#CFC9B6; --rail-text-dim:#6E7885;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--paper); color:var(--ink); font-family:'IBM Plex Serif', serif; min-height:100vh;}
+  .app{display:flex; flex-direction:column; min-height:100vh;}
+  .topbar{display:flex; align-items:center; justify-content:space-between; padding:18px 32px; border-bottom:1px solid var(--rule-strong);}
+  .wordmark{font-family:'IBM Plex Mono', monospace; font-weight:600; font-size:13px; letter-spacing:0.14em;}
+  .wordmark span{color:var(--gold);}
+  .casefile{font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--ink-soft); text-align:right; line-height:1.5;}
+  .casefile b{color:var(--ink); font-weight:600;}
+  .shell{display:flex; flex:1; min-height:0;}
+  .rail{width:196px; flex-shrink:0; background:var(--rail-bg); padding:28px 0; display:flex; flex-direction:column; gap:2px;}
+  .rail-item{display:flex; align-items:center; gap:10px; padding:11px 22px; font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--rail-text-dim); border-left:2px solid transparent;}
+  .rail-item .n{width:16px; text-align:right; font-weight:600;}
+  .rail-item.done{color:var(--rail-text);}
+  .rail-item.done .n::after{content:"✓"; margin-left:4px; color:var(--gold);}
+  .rail-item.active{color:var(--rail-text); border-left:2px solid var(--gold); background:rgba(169,134,60,0.08);}
+  .rail-item.active .n{color:var(--gold);}
+  .stage{flex:1; display:flex; justify-content:center; padding:40px 24px 60px;}
+  .col{width:100%; max-width:720px;}
+
+  .head{margin-bottom:20px;}
+  .head h1{font-size:20px; font-weight:600; margin:0 0 6px;}
+  .head p{font-family:'IBM Plex Mono', monospace; font-size:12.5px; color:var(--ink-soft); margin:0;}
+
+  .section-label{font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:0.06em; margin:24px 0 8px;}
+  .section-label:first-of-type{margin-top:0;}
+
+  .card{background:var(--paper-card); border:1px solid var(--rule-strong);}
+  .gate-row{display:flex; align-items:center; justify-content:space-between; gap:14px; padding:12px 18px; border-bottom:1px solid var(--rule);}
+  .gate-row:last-child{border-bottom:none;}
+  .gate-left{display:flex; align-items:center; gap:12px;}
+  .gate-mark{font-family:'IBM Plex Mono', monospace; font-size:11px; font-weight:600; width:52px; text-align:center; padding:3px 0; flex-shrink:0;}
+  .gate-mark.pass{color:var(--cleared); border:1px solid var(--cleared); background:var(--cleared-bg);}
+  .gate-mark.fail{color:var(--stamp-red); border:1px solid var(--stamp-red); background:var(--stamp-red-bg);}
+  .gate-text{font-size:13.5px;}
+  .gate-detail{font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--ink-soft); display:block; margin-top:2px;}
+  .fix-link{font-family:'IBM Plex Mono', monospace; font-size:11px; font-weight:600; color:var(--stamp-red); background:none; border:none; text-decoration:underline; cursor:pointer; white-space:nowrap;}
+
+  .na-row{padding:12px 18px; border-bottom:1px solid var(--rule); font-size:13px;}
+  .na-row:last-child{border-bottom:none;}
+  .na-row .cite{font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--ink-faint); margin-right:8px;}
+  .na-row .reason{color:var(--ink-soft); font-style:italic; display:block; margin-top:3px;}
+  .na-confirm{font-family:'IBM Plex Mono', monospace; font-size:10.5px; color:var(--ink-soft); float:right; cursor:pointer; user-select:none;}
+  .na-confirm.on{color:var(--cleared); font-weight:600;}
+
+  .advisory{background:var(--gold-bg); border:1px dashed var(--gold); padding:12px 18px; font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--gold-text); margin-top:8px;}
+  .advisory-list{margin-top:8px; font-family:'IBM Plex Serif', serif; font-size:13px; color:var(--ink); font-style:normal;}
+  .advisory-list li{margin-bottom:4px;}
+
+  .cert-row{display:flex; align-items:flex-start; gap:12px; padding:12px 18px; border-bottom:1px solid var(--rule); cursor:pointer;}
+  .cert-row:last-child{border-bottom:none;}
+  .cert-box{width:16px; height:16px; border:1px solid var(--ink-faint); flex-shrink:0; margin-top:2px; position:relative;}
+  .cert-box.checked{background:var(--cleared); border-color:var(--cleared);}
+  .cert-box.checked::after{content:"✓"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:var(--paper-card); font-size:11px; font-weight:600;}
+  .cert-text{font-size:13.5px; line-height:1.5;}
+
+  .foot{margin-top:26px; padding-top:18px; border-top:1px solid var(--rule-strong);}
+  .foot-note{font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:var(--stamp-red); margin-bottom:12px; display:block;}
+  .foot-note.clear{color:var(--cleared);}
+  button.cta{font-family:'IBM Plex Mono', monospace; font-size:13.5px; font-weight:600; color:var(--ink-faint); background:transparent; border:1px solid var(--rule-strong); padding:13px 24px; cursor:not-allowed; width:100%; transition:all 0.2s ease;}
+  button.cta.ready{color:var(--cleared); border-color:var(--cleared); cursor:pointer;}
+  button.cta.ready:hover{background:var(--cleared); color:var(--paper-card);}
+
+  .package{display:none; margin-top:16px; background:var(--paper-card); border:1px solid var(--cleared); padding:18px 22px;}
+  .package.show{display:block;}
+  .package h3{font-size:14.5px; margin:0 0 8px; color:var(--cleared);}
+  .package .file{font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--ink-soft); padding:3px 0;}
+  .package .warn{font-family:'IBM Plex Mono', monospace; font-size:11.5px; color:var(--ink-soft); margin-top:12px; border-top:1px solid var(--rule); padding-top:10px;}
+  .gen-lines{font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--ink-soft);}
+  .gen-lines div{opacity:0; padding:2px 0; transition:opacity 0.3s;}
+  .gen-lines div.show{opacity:1;}
+
+  @media (max-width:640px){
+    .rail{width:52px;} .rail-item span.label{display:none;} .rail-item{padding:11px 0; justify-content:center;}
+    .casefile{display:none;} .stage{padding:24px 12px 48px;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="wordmark">GOV<span>PRENEURS</span></div>
+    <div class="casefile">Case file <b>FA8075-24-R-0012</b><br>VA medical logistics resupply</div>
+  </div>
+  <div class="shell">
+    <nav class="rail" aria-label="Proposal drafting stages">
+      <div class="rail-item done"><span class="n">01</span><span class="label">Parse</span></div>
+      <div class="rail-item done"><span class="n">02</span><span class="label">Matrix</span></div>
+      <div class="rail-item done"><span class="n">03</span><span class="label">Themes</span></div>
+      <div class="rail-item done"><span class="n">04</span><span class="label">Draft</span></div>
+      <div class="rail-item done"><span class="n">05</span><span class="label">Red team</span></div>
+      <div class="rail-item active"><span class="n">06</span><span class="label">Gates</span></div>
+    </nav>
+
+    <main class="stage">
+      <div class="col">
+
+        <div class="head">
+          <h1>Final gates</h1>
+          <p>Everything here is pass or fail — quality was already your call, this is just format and law</p>
+        </div>
+
+        <div class="section-label">Hard compliance — re-checked against Section L</div>
+        <div class="card" id="compliance-card">
+          <div class="gate-row" id="row-pages">
+            <div class="gate-left">
+              <span class="gate-mark fail">FAIL</span>
+              <span class="gate-text">Page count<span class="gate-detail">16 of 15 pages allowed</span></span>
+            </div>
+            <button class="fix-link" onclick="fixPages()">Fix in draft →</button>
+          </div>
+          <div class="gate-row">
+            <div class="gate-left">
+              <span class="gate-mark pass">PASS</span>
+              <span class="gate-text">Font and margins<span class="gate-detail">Times New Roman 12pt, 1" margins throughout</span></span>
+            </div>
+          </div>
+          <div class="gate-row">
+            <div class="gate-left">
+              <span class="gate-mark pass">PASS</span>
+              <span class="gate-text">Required attachments<span class="gate-detail">6 of 6 present</span></span>
+            </div>
+          </div>
+          <div class="gate-row">
+            <div class="gate-left">
+              <span class="gate-mark pass">PASS</span>
+              <span class="gate-text">File naming<span class="gate-detail">Matches SAM.gov submission instructions</span></span>
+            </div>
+          </div>
+          <div class="gate-row">
+            <div class="gate-left">
+              <span class="gate-mark pass">PASS</span>
+              <span class="gate-text">File size<span class="gate-detail">Under the portal's upload limit</span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-label">N/A rows from your compliance matrix — one last look</div>
+        <div class="card">
+          <div class="na-row">
+            <span class="cite">L.3.5.3</span>Teaming agreement, if applicable
+            <span class="na-confirm" id="na-confirm" onclick="toggleNaConfirm(this)">Confirm</span>
+            <span class="reason">Marked N/A — reason on file: "We are not proposing a teaming arrangement for this contract."</span>
+          </div>
+        </div>
+
+        <div class="advisory">
+          2 red team findings remain open — you may still proceed, here's what an evaluator would likely flag
+          <ul class="advisory-list">
+            <li>Only one of three past performance references includes a CPARS rating</li>
+            <li>Past performance relevance to VA medical logistics isn't explained in evaluator-legible terms</li>
+          </ul>
+        </div>
+
+        <div class="section-label">Certifications — check each individually</div>
+        <div class="card" id="cert-card">
+          <div class="cert-row" onclick="toggleCert(this)">
+            <div class="cert-box"></div>
+            <div class="cert-text">I certify the past performance information in this proposal is accurate and verifiable.</div>
+          </div>
+          <div class="cert-row" onclick="toggleCert(this)">
+            <div class="cert-box"></div>
+            <div class="cert-text">I certify no claim in this document is unsupported by evidence on file.</div>
+          </div>
+          <div class="cert-row" onclick="toggleCert(this)">
+            <div class="cert-box"></div>
+            <div class="cert-text">I certify the pricing submitted is accurate to the best of my knowledge.</div>
+          </div>
+          <div class="cert-row" onclick="toggleCert(this)">
+            <div class="cert-box"></div>
+            <div class="cert-text">I certify I am authorized to submit this proposal on behalf of my business.</div>
+          </div>
+        </div>
+
+        <div class="foot">
+          <span class="foot-note" id="foot-note">Blocked — 1 hard-compliance failure, 0 of 4 certifications checked</span>
+          <button class="cta" id="cta" onclick="prepPackage()">Prepare final submission package</button>
+
+          <div class="package" id="package">
+            <h3>Package ready</h3>
+            <div class="file">FA8075-24-R-0012_VolI_Technical.pdf</div>
+            <div class="file">FA8075-24-R-0012_VolII_PastPerformance.pdf</div>
+            <div class="file">FA8075-24-R-0012_VolIII_Price.pdf</div>
+            <div class="warn">This tool does not submit to SAM.gov on your behalf. Submission is a deliberate step you take yourself, when you're ready.</div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+let pagesFixed = false;
+let certsChecked = 0;
+const totalCerts = 4;
+
+function updateFoot(){
+  const foot = document.getElementById('foot-note');
+  const cta = document.getElementById('cta');
+  const complianceFails = pagesFixed ? 0 : 1;
+  if(complianceFails === 0 && certsChecked === totalCerts){
+    foot.textContent = 'All gates cleared — ready to prepare your package';
+    foot.classList.add('clear');
+    cta.classList.add('ready');
+  } else {
+    foot.classList.remove('clear');
+    cta.classList.remove('ready');
+    let parts = [];
+    if(complianceFails > 0) parts.push(complianceFails + ' hard-compliance failure');
+    parts.push(certsChecked + ' of ' + totalCerts + ' certifications checked');
+    foot.textContent = 'Blocked — ' + parts.join(', ');
+  }
+}
+
+function fixPages(){
+  const row = document.getElementById('row-pages');
+  const btn = row.querySelector('.fix-link');
+  btn.textContent = 'Returning to draft…';
+  setTimeout(() => {
+    row.querySelector('.gate-mark').className = 'gate-mark pass';
+    row.querySelector('.gate-mark').textContent = 'PASS';
+    row.querySelector('.gate-detail').textContent = '14 of 15 pages allowed';
+    btn.remove();
+    pagesFixed = true;
+    updateFoot();
+  }, 700);
+}
+
+function toggleNaConfirm(el){
+  el.classList.toggle('on');
+  el.textContent = el.classList.contains('on') ? 'Confirmed' : 'Confirm';
+}
+
+function toggleCert(row){
+  const box = row.querySelector('.cert-box');
+  const checked = box.classList.toggle('checked');
+  certsChecked += checked ? 1 : -1;
+  updateFoot();
+}
+
+function prepPackage(){
+  const cta = document.getElementById('cta');
+  if(!cta.classList.contains('ready')) return;
+  const foot = document.getElementById('foot-note');
+  foot.innerHTML = '<span class="gen-lines"><div class="show">Assembling volumes in Section L order…</div></span>';
+  setTimeout(() => {
+    foot.innerHTML = '<span class="gen-lines"><div class="show">Naming files per solicitation instructions…</div></span>';
+  }, 500);
+  setTimeout(() => {
+    document.getElementById('package').classList.add('show');
+    foot.textContent = 'Package prepared — review the files below';
+    foot.classList.add('clear');
+  }, 1100);
+}
+
+updateFoot();
+</script>
+</body>
+</html>
